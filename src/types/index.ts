@@ -132,6 +132,21 @@ export interface Contact {
   /** Hydrated by queries that embed `contact_tags(tags(*))` (e.g. the
    *  Inbox conversation list, for tag filtering). Absent otherwise. */
   tags?: Tag[];
+  // ---- Property CRM lead fields (migration 071) ----
+  /** Team member who owns this lead. Agents only see their own leads
+   *  unless the account's lead_visibility is 'all'. */
+  assigned_to?: string | null;
+  lead_score?: "hot" | "warm" | "cold" | null;
+  lead_score_reason?: string | null;
+  lead_scored_at?: string | null;
+  lead_source?: string | null;
+  purpose?: "buy" | "rent" | "invest" | "sell" | "lease_out" | null;
+  property_type?: string | null;
+  preferred_location?: string | null;
+  budget_min?: number | null;
+  budget_max?: number | null;
+  bedrooms?: string | null;
+  timeline?: string | null;
 }
 
 export interface Tag {
@@ -212,6 +227,11 @@ export interface Conversation {
    * NULL means "not yet scored".  Migration 047.
    */
   lead_score?: 'hot' | 'warm' | 'cold' | null;
+  /** Short AI explanation of the score (migration 071). */
+  lead_score_reason?: string | null;
+  lead_scored_at?: string | null;
+  /** Why the lead was routed to its owner ("AI: speaks Hindi, covers Noida"). */
+  assignment_reason?: string | null;
 }
 
 // ============================================================

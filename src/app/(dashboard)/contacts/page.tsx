@@ -62,6 +62,30 @@ import {
   contactSearchPattern,
 } from '@/lib/contacts/search-filter';
 import { pageAfterRangeError, pageAfterShrink } from '@/lib/contacts/page-bounds';
+import { useAuth } from '@/hooks/use-auth';
+import { memberName, useTeamMembers } from '@/hooks/use-team-members';
+import { LeadScoreBadge } from '@/components/property/lead-score-badge';
+import { NativeSelect } from '@/components/property/native-select';
+import { formatBudget } from '@/lib/property/format';
+
+type ScoreFilter = 'all' | 'hot' | 'warm' | 'cold' | 'unscored';
+
+function LookingFor({ contact, currency }: { contact: Contact; currency: string }) {
+  const tLead = useTranslations('Property.lead');
+  const parts = [
+    contact.purpose ? tLead(`purpose_${contact.purpose}`) : null,
+    contact.bedrooms ? `${contact.bedrooms}${/^\d+$/.test(contact.bedrooms) ? ' BHK' : ''}` : null,
+    contact.property_type,
+  ].filter(Boolean);
+  const budget = formatBudget(contact.budget_min, contact.budget_max, currency);
+  if (!parts.length && !budget && !contact.preferred_location) return <span>-</span>;
+  return (
+    <div className="max-w-[240px]">
+      <p className="truncate font-medium text-foreground">{parts.join(' · ') || '—'}</p>
+      <p className="truncate">{[budget, contact.preferred_location].filter(Boolean).join(' · ')}</p>
+    </div>
+  );
+}
 
 const PAGE_SIZE = 25;
 
@@ -76,6 +100,12 @@ export default function ContactsPage() {
   const supabase = createClient();
   const canEdit = useCan('send-messages');
   const canEditSettings = useCan('edit-settings');
+  const tLead = useTranslations('Property.leads');
+  const { user, accountRole, defaultCurrency } = useAuth();
+  const isAdmin = accountRole === 'owner' || accountRole === 'admin';
+  const { members } = useTeamMembers();
+  const [scoreFilter, setScoreFilter] = useState<ScoreFilter>('all');
+  const [ownerFilter, setOwnerFilter] = useState<string>('all');
 
   const [contacts, setContacts] = useState<ContactWithTags[]>([]);
   const [loading, setLoading] = useState(true);
@@ -159,7 +189,19 @@ export default function ContactsPage() {
         return;
       }
       const rows = (data ?? []) as { contact: Contact; total_count: number }[];
-      contactRows = rows.map((r) => r.contact);
+      // Score / owner filters on top of the tag RPC apply to this page only.
+      contactRows = rows
+        .map((r) => r.contact)
+        .filter((c) =>
+          scoreFilter === 'all' ? true : scoreFilter === 'unscored' ? !c.lead_score : c.lead_score === scoreFilter,
+        )
+        .filter((c) =>
+          ownerFilter === 'all'
+            ? true
+            : ownerFilter === 'none'
+              ? !c.assigned_to
+              : c.assigned_to === (ownerFilter === 'me' ? user?.id : ownerFilter),
+        );
       count = rows.length > 0 ? Number(rows[0].total_count) : 0;
       countIsExact = rows.length > 0;
     } else {
@@ -171,6 +213,11 @@ export default function ContactsPage() {
 
       const searchFilter = contactSearchFilter(term, { includeEmail: true });
       if (searchFilter) query = query.or(searchFilter);
+      if (scoreFilter === 'unscored') query = query.is('lead_score', null);
+      else if (scoreFilter !== 'all') query = query.eq('lead_score', scoreFilter);
+      if (ownerFilter === 'none') query = query.is('assigned_to', null);
+      else if (ownerFilter === 'me' && user?.id) query = query.eq('assigned_to', user.id);
+      else if (ownerFilter !== 'all' && ownerFilter !== 'me') query = query.eq('assigned_to', ownerFilter);
 
       const { data, count: exactCount, error } = await query;
       if (seq !== fetchSeq.current) return; // superseded by a newer fetch
@@ -258,6 +305,31 @@ export default function ContactsPage() {
     setEditContactTags(data ?? []);
     setFormOpen(true);
   }
+
+  async function reassign(contact: Contact, assignee: string | null) {
+    const { error } = await supabase.rpc('assign_contact', {
+      p_contact_id: contact.id,
+      p_assignee: assignee,
+    });
+    if (error) {
+      toast.error(tLead('assignFailed'), { description: error.message });
+      return;
+    }
+    toast.success(
+      assignee ? tLead('assignedTo', { name: memberName(members, assignee) ?? '' }) : tLead('unassignedToast'),
+    );
+    setContacts((prev) => prev.map((c) => (c.id === contact.id ? { ...c, assigned_to: assignee } : c)));
+  }
+
+  // /contacts?contact=<id> (links from Follow-ups) opens that lead.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('contact');
+    if (id) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot deep link
+      setDetailContactId(id);
+      setDetailOpen(true);
+    }
+  }, []);
 
   function openDetail(contactId: string) {
     setDetailContactId(contactId);
@@ -363,11 +435,46 @@ export default function ContactsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">{t('title')}</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm font-medium text-muted-foreground">
             {totalCount > 0 ? t('subtitle', { count: totalCount }) : t('subtitleZero')}
           </p>
+          <NativeSelect
+            value={scoreFilter}
+            onChange={(e) => {
+              setScoreFilter(e.target.value as ScoreFilter);
+              setPage(0);
+            }}
+            className="w-40"
+            aria-label={tLead('filterLabel')}
+          >
+            <option value="all">{tLead('filterAll')}</option>
+            <option value="hot">{tLead('filterHot')}</option>
+            <option value="warm">{tLead('filterWarm')}</option>
+            <option value="cold">{tLead('filterCold')}</option>
+            <option value="unscored">{tLead('filterUnscored')}</option>
+          </NativeSelect>
+          <NativeSelect
+            value={ownerFilter}
+            onChange={(e) => {
+              setOwnerFilter(e.target.value);
+              setPage(0);
+            }}
+            className="w-44"
+            aria-label={tLead('owner')}
+          >
+            <option value="all">{tLead('ownerAll')}</option>
+            <option value="me">{tLead('ownerMe')}</option>
+            {isAdmin && <option value="none">{tLead('ownerNone')}</option>}
+            {isAdmin &&
+              members
+                .filter((m) => m.user_id !== user?.id && m.role !== 'viewer')
+                .map((m) => (
+                  <option key={m.user_id} value={m.user_id}>
+                    {m.full_name || m.email}
+                  </option>
+                ))}
+          </NativeSelect>
         </div>
         <div className="flex items-center gap-2">
           {canEditSettings && (
@@ -563,8 +670,9 @@ export default function ContactsPage() {
               </TableHead>
               <TableHead className="text-muted-foreground">{t('tableColumns.name')}</TableHead>
               <TableHead className="text-muted-foreground">{t('tableColumns.phone')}</TableHead>
-              <TableHead className="text-muted-foreground hidden md:table-cell">{t('tableColumns.email')}</TableHead>
-              <TableHead className="text-muted-foreground hidden lg:table-cell">{t('tableColumns.company')}</TableHead>
+              <TableHead className="text-muted-foreground">{tLead('score')}</TableHead>
+              <TableHead className="text-muted-foreground hidden md:table-cell">{tLead('lookingFor')}</TableHead>
+              <TableHead className="text-muted-foreground hidden lg:table-cell">{tLead('owner')}</TableHead>
               <TableHead className="text-muted-foreground hidden md:table-cell">{t('tableColumns.tags')}</TableHead>
               <TableHead className="text-muted-foreground hidden lg:table-cell">{t('tableColumns.createdAt')}</TableHead>
               <TableHead className="text-muted-foreground w-12" />
@@ -573,7 +681,7 @@ export default function ContactsPage() {
           <TableBody>
             {loading ? (
               <TableRow className="border-border">
-                <TableCell colSpan={8} className="text-center py-12">
+                <TableCell colSpan={9} className="text-center py-12">
                   <div className="flex flex-col items-center gap-2">
                     <Loader2 className="size-6 animate-spin text-primary" />
                     <p className="text-sm text-muted-foreground">{t('loading')}</p>
@@ -582,7 +690,7 @@ export default function ContactsPage() {
               </TableRow>
             ) : contacts.length === 0 ? (
               <TableRow className="border-border">
-                <TableCell colSpan={8} className="text-center py-12">
+                <TableCell colSpan={9} className="text-center py-12">
                   <div className="flex flex-col items-center gap-2">
                     <Users className="size-8 text-muted-foreground" />
                     <p className="text-sm text-muted-foreground">
@@ -622,15 +730,41 @@ export default function ContactsPage() {
                   </TableCell>
                   <TableCell className="text-foreground font-medium">
                     {contact.name || <span className="text-muted-foreground italic">{t('unnamed')}</span>}
+                    {(contact.email || contact.company) && (
+                      <p className="max-w-[220px] truncate text-xs font-normal text-muted-foreground">
+                        {[contact.company, contact.email].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
                   </TableCell>
                   <TableCell className="text-muted-foreground font-mono text-xs">
                     {contact.phone}
                   </TableCell>
-                  <TableCell className="text-muted-foreground hidden md:table-cell text-sm">
-                    {contact.email || <span className="text-muted-foreground">-</span>}
+                  <TableCell>
+                    <LeadScoreBadge score={contact.lead_score} reason={contact.lead_score_reason} size="xs" />
                   </TableCell>
-                  <TableCell className="text-muted-foreground hidden lg:table-cell text-sm">
-                    {contact.company || <span className="text-muted-foreground">-</span>}
+                  <TableCell className="hidden md:table-cell text-xs text-muted-foreground">
+                    <LookingFor contact={contact} currency={defaultCurrency} />
+                  </TableCell>
+                  <TableCell className="hidden lg:table-cell text-sm" onClick={(e) => e.stopPropagation()}>
+                    {isAdmin ? (
+                      <NativeSelect
+                        value={contact.assigned_to ?? ''}
+                        onChange={(e) => void reassign(contact, e.target.value || null)}
+                        className="w-40"
+                        aria-label={tLead('owner')}
+                      >
+                        <option value="">{tLead('ownerNone')}</option>
+                        {members
+                          .filter((m) => m.role !== 'viewer' || m.user_id === contact.assigned_to)
+                          .map((m) => (
+                            <option key={m.user_id} value={m.user_id}>
+                              {m.full_name || m.email}
+                            </option>
+                          ))}
+                      </NativeSelect>
+                    ) : (
+                      <span className="text-muted-foreground">{memberName(members, contact.assigned_to) ?? '—'}</span>
+                    )}
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
                     <div className="flex flex-wrap gap-1">

@@ -765,6 +765,18 @@ BEGIN
       NEW.assigned_to := auth.uid();
     END IF;
   END IF;
+  -- An admin logging a call / follow-up without picking anyone: give
+  -- it to the lead's owner, else to the admin themself.
+  IF TG_OP = 'INSERT' AND NEW.assigned_to IS NULL THEN
+    IF NEW.contact_id IS NOT NULL THEN
+      SELECT c.assigned_to INTO NEW.assigned_to
+      FROM contacts c
+      WHERE c.id = NEW.contact_id AND c.account_id = NEW.account_id;
+    END IF;
+    IF NEW.assigned_to IS NULL THEN
+      NEW.assigned_to := auth.uid();
+    END IF;
+  END IF;
   IF NEW.assigned_to IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM profiles
     WHERE user_id = NEW.assigned_to AND account_id = NEW.account_id

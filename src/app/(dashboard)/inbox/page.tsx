@@ -580,14 +580,12 @@ function InboxPageInner() {
     [activeConversation]
   );
 
-  const handleLeadScoreUpdated = useCallback(
-    (score: 'hot' | 'warm' | 'cold') => {
+  const handleConversationPatch = useCallback(
+    (patch: Partial<Conversation>) => {
       if (!activeConversation) return;
-      setActiveConversation((prev) => (prev ? { ...prev, lead_score: score } : prev));
+      setActiveConversation((prev) => (prev ? { ...prev, ...patch } : prev));
       setConversations((prev) =>
-        prev.map((c) =>
-          c.id === activeConversation.id ? { ...c, lead_score: score } : c
-        )
+        prev.map((c) => (c.id === activeConversation.id ? { ...c, ...patch } : c))
       );
     },
     [activeConversation]
@@ -678,7 +676,7 @@ function InboxPageInner() {
             <ContactSidebar
               contact={activeContact}
               conversation={activeConversation}
-              onLeadScoreUpdated={handleLeadScoreUpdated}
+              onConversationPatch={handleConversationPatch}
             />
           </div>
         )}

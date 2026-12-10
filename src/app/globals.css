@@ -61,8 +61,8 @@
   --color-ink-foreground: var(--ink-foreground);
   --color-ink-muted: var(--ink-muted);
   --color-frame: var(--frame);
-  --shadow-soft: 0 1px 2px rgb(30 25 10 / 0.04), 0 12px 32px -16px rgb(30 25 10 / 0.18);
-  --shadow-float: 0 2px 4px rgb(30 25 10 / 0.04), 0 30px 60px -30px rgb(30 25 10 / 0.35);
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
+  --shadow-float: 0 2px 4px rgb(15 23 42 / 0.05), 0 24px 48px -24px rgb(15 23 42 / 0.28);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -101,100 +101,126 @@
 
 /* ---- MODE: neutral surfaces ---- */
 
-/* Light ("Cream") is the redesign default: warm off-white canvas that
- * fades into butter yellow, white floating cards, ink-black pills. */
+/* Light ("Harbor") — the default. Cool slate neutrals on white cards,
+ * a deep navy ink for dark surfaces and a warm gold highlight: the
+ * calm, premium palette property brands use. */
 :root,
 html[data-mode="light"] {
-  --frame: oklch(0.8 0.012 255);
-  --canvas-from: oklch(0.968 0.004 95);
-  --canvas-via: oklch(0.962 0.018 95);
-  --canvas-to: oklch(0.93 0.075 96);
-  --background: oklch(0.972 0.008 95);
-  --foreground: oklch(0.22 0.006 80);
-  --card: oklch(0.995 0.003 95);
-  --card-2: oklch(0.975 0.008 95);
-  --card-foreground: oklch(0.22 0.006 80);
-  --popover: oklch(0.995 0.003 95);
-  --popover-foreground: oklch(0.22 0.006 80);
-  --secondary: oklch(0.955 0.01 95);
-  --secondary-foreground: oklch(0.26 0.006 80);
-  --muted: oklch(0.952 0.01 95);
-  --muted-foreground: oklch(0.5 0.012 80);
-  --accent: oklch(0.945 0.025 95);
-  --accent-foreground: oklch(0.24 0.006 80);
+  --frame: oklch(0.955 0.006 250);
+  --canvas-from: oklch(0.982 0.004 250);
+  --canvas-via: oklch(0.982 0.004 250);
+  --canvas-to: oklch(0.975 0.006 250);
+  --background: oklch(0.982 0.004 250);
+  --foreground: oklch(0.21 0.03 262);
+  --card: oklch(1 0 0);
+  --card-2: oklch(0.975 0.005 250);
+  --card-foreground: oklch(0.21 0.03 262);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.03 262);
+  --secondary: oklch(0.965 0.006 250);
+  --secondary-foreground: oklch(0.27 0.03 262);
+  --muted: oklch(0.965 0.006 250);
+  --muted-foreground: oklch(0.52 0.02 258);
+  --accent: oklch(0.955 0.012 250);
+  --accent-foreground: oklch(0.25 0.04 262);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.905 0.012 95);
-  --input: oklch(0.89 0.012 95);
-  --chart-2: oklch(0.28 0.006 80);
-  --chart-3: oklch(0.62 0.01 80);
-  --chart-4: oklch(0.78 0.01 80);
-  --chart-5: oklch(0.88 0.01 80);
-  --radius: 0.875rem;
-  --sidebar: oklch(0.985 0.006 95);
-  --sidebar-foreground: oklch(0.22 0.006 80);
-  --sidebar-accent: oklch(0.95 0.012 95);
-  --sidebar-accent-foreground: oklch(0.24 0.006 80);
-  --sidebar-border: oklch(0.905 0.012 95);
-  --highlight: oklch(0.88 0.155 95);
-  --highlight-foreground: oklch(0.22 0.006 80);
-  --ink: oklch(0.25 0.004 80);
-  --ink-foreground: oklch(0.98 0.004 95);
-  --ink-muted: oklch(0.72 0.006 80);
-  --status-good: #0b7f0b;
-  --status-warning: #946100;
+  --border: oklch(0.915 0.008 255);
+  --input: oklch(0.9 0.01 255);
+  --chart-2: oklch(0.3 0.06 258);
+  --chart-3: oklch(0.62 0.02 255);
+  --chart-4: oklch(0.78 0.015 255);
+  --chart-5: oklch(0.88 0.01 255);
+  --radius: 0.75rem;
+  --sidebar: oklch(0.235 0.045 262);
+  --sidebar-foreground: oklch(0.93 0.01 255);
+  --sidebar-accent: oklch(0.3 0.05 262);
+  --sidebar-accent-foreground: oklch(0.98 0.005 255);
+  --sidebar-border: oklch(0.32 0.04 262);
+  --highlight: oklch(0.8 0.115 80);
+  --highlight-foreground: oklch(0.24 0.04 262);
+  --ink: oklch(0.255 0.05 262);
+  --ink-foreground: oklch(0.98 0.005 255);
+  --ink-muted: oklch(0.76 0.025 258);
+  --status-good: #0f7a4f;
+  --status-warning: #9a6400;
   --status-serious: #c2532a;
   --status-critical: #c43232;
 }
 
-/* Dark ("Espresso"): warm charcoal surfaces with a faint amber glow. */
+/* Dark ("Midnight"): deep navy surfaces. */
 html[data-mode="dark"] {
-  --frame: oklch(0.1 0.004 80);
-  --canvas-from: oklch(0.17 0.005 80);
-  --canvas-via: oklch(0.18 0.008 85);
-  --canvas-to: oklch(0.23 0.035 90);
-  --background: oklch(0.16 0.005 80);
-  --foreground: oklch(0.97 0.005 95);
-  --card: oklch(0.215 0.006 80);
-  --card-2: oklch(0.24 0.006 80);
-  --card-foreground: oklch(0.97 0.005 95);
-  --popover: oklch(0.225 0.006 80);
-  --popover-foreground: oklch(0.97 0.005 95);
-  --secondary: oklch(0.26 0.006 80);
-  --secondary-foreground: oklch(0.97 0.005 95);
-  --muted: oklch(0.26 0.006 80);
-  --muted-foreground: oklch(0.7 0.01 80);
-  --accent: oklch(0.28 0.01 85);
-  --accent-foreground: oklch(0.97 0.005 95);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.3 0.006 80);
-  --input: oklch(0.32 0.006 80);
-  --chart-2: oklch(0.8 0.008 80);
-  --chart-3: oklch(0.55 0.008 80);
-  --chart-4: oklch(0.42 0.008 80);
-  --chart-5: oklch(0.32 0.008 80);
-  --radius: 0.875rem;
-  --sidebar: oklch(0.19 0.005 80);
-  --sidebar-foreground: oklch(0.97 0.005 95);
-  --sidebar-accent: oklch(0.26 0.006 80);
-  --sidebar-accent-foreground: oklch(0.97 0.005 95);
-  --sidebar-border: oklch(0.3 0.006 80);
-  --highlight: oklch(0.87 0.15 95);
-  --highlight-foreground: oklch(0.2 0.006 80);
-  --ink: oklch(0.12 0.004 80);
-  --ink-foreground: oklch(0.97 0.005 95);
-  --ink-muted: oklch(0.68 0.008 80);
-  --status-good: #0ca30c;
-  --status-warning: #fab219;
+  --frame: oklch(0.15 0.02 262);
+  --canvas-from: oklch(0.17 0.025 262);
+  --canvas-via: oklch(0.17 0.025 262);
+  --canvas-to: oklch(0.18 0.03 262);
+  --background: oklch(0.17 0.025 262);
+  --foreground: oklch(0.96 0.006 255);
+  --card: oklch(0.215 0.03 262);
+  --card-2: oklch(0.24 0.03 262);
+  --card-foreground: oklch(0.96 0.006 255);
+  --popover: oklch(0.23 0.03 262);
+  --popover-foreground: oklch(0.96 0.006 255);
+  --secondary: oklch(0.26 0.03 262);
+  --secondary-foreground: oklch(0.96 0.006 255);
+  --muted: oklch(0.26 0.03 262);
+  --muted-foreground: oklch(0.7 0.02 258);
+  --accent: oklch(0.28 0.035 262);
+  --accent-foreground: oklch(0.96 0.006 255);
+  --destructive: oklch(0.6 0.22 27);
+  --border: oklch(0.31 0.03 262);
+  --input: oklch(0.33 0.03 262);
+  --chart-2: oklch(0.82 0.02 255);
+  --chart-3: oklch(0.55 0.02 258);
+  --chart-4: oklch(0.42 0.02 258);
+  --chart-5: oklch(0.32 0.02 258);
+  --radius: 0.75rem;
+  --sidebar: oklch(0.14 0.025 262);
+  --sidebar-foreground: oklch(0.9 0.01 255);
+  --sidebar-accent: oklch(0.22 0.035 262);
+  --sidebar-accent-foreground: oklch(0.98 0.005 255);
+  --sidebar-border: oklch(0.25 0.03 262);
+  --highlight: oklch(0.8 0.115 80);
+  --highlight-foreground: oklch(0.2 0.03 262);
+  --ink: oklch(0.13 0.025 262);
+  --ink-foreground: oklch(0.97 0.005 255);
+  --ink-muted: oklch(0.7 0.02 258);
+  --status-good: #2fb67c;
+  --status-warning: #f2b23c;
   --status-serious: #ec835a;
   --status-critical: #e05252;
 }
 
 /* ---- ACCENT: primary color ---- */
 
-/* Sunbeam — the redesign default. Ink-black primary (pills, buttons,
- * active nav) with butter-yellow as the chart / highlight colour. In
- * dark mode the roles flip: yellow becomes the primary. */
+/* Ocean — the default. Deep navy primary for buttons and active
+ * states, ocean blue for charts, gold reserved for highlights. */
 :root,
+html[data-theme="ocean"] {
+  --primary: oklch(0.36 0.085 258);
+  --primary-foreground: oklch(0.985 0.003 255);
+  --primary-hover: oklch(0.42 0.095 258);
+  --primary-soft: oklch(0.5 0.12 250 / 0.1);
+  --primary-soft-2: oklch(0.5 0.12 250 / 0.18);
+  --ring: oklch(0.55 0.13 250);
+  --chart-1: oklch(0.56 0.13 245);
+  --sidebar-primary: oklch(0.8 0.115 80);
+  --sidebar-primary-foreground: oklch(0.2 0.03 262);
+  --sidebar-ring: oklch(0.55 0.13 250);
+}
+
+html[data-theme="ocean"][data-mode="dark"] {
+  --primary: oklch(0.68 0.13 245);
+  --primary-foreground: oklch(0.16 0.03 262);
+  --primary-hover: oklch(0.74 0.12 245);
+  --primary-soft: oklch(0.68 0.13 245 / 0.14);
+  --primary-soft-2: oklch(0.68 0.13 245 / 0.24);
+  --ring: oklch(0.68 0.13 245);
+  --chart-1: oklch(0.68 0.13 245);
+}
+
+/* Sunbeam — ink-black primary (pills, buttons, active nav) with
+ * butter-yellow as the chart / highlight colour. In dark mode the
+ * roles flip: yellow becomes the primary. */
 html[data-theme="sunbeam"] {
   --primary: oklch(0.25 0.004 80);
   --primary-foreground: oklch(0.98 0.004 95);
@@ -307,8 +333,7 @@ html[data-theme="rose"] {
     @apply font-sans;
   }
   ::selection {
-    background: var(--highlight);
-    color: var(--highlight-foreground);
+    background: color-mix(in oklch, var(--ring) 30%, transparent);
   }
   /* Slim, rounded scrollbars that sit quietly on the cream canvas. */
   * {
@@ -321,13 +346,10 @@ html[data-theme="rose"] {
  * REDESIGN UTILITIES
  * ============================================================ */
 
-/* The floating app canvas: soft cream that warms into yellow toward
- * the bottom-right corner, with two blurred light blobs for depth. */
+/* App canvas — a flat, calm page background (was a cream→yellow
+ * gradient before the property redesign). */
 @utility app-canvas {
-  background:
-    radial-gradient(60% 50% at 100% 100%, color-mix(in oklch, var(--highlight) 45%, transparent) 0%, transparent 70%),
-    radial-gradient(40% 35% at 0% 0%, color-mix(in oklch, var(--card) 70%, transparent) 0%, transparent 70%),
-    linear-gradient(135deg, var(--canvas-from) 0%, var(--canvas-via) 45%, var(--canvas-to) 100%);
+  background: var(--background);
 }
 
 /* Diagonal hatching, used for "remaining" segments of progress pills. */

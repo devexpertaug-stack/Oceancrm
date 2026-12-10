@@ -14,6 +14,7 @@
  */
 
 export const THEME_IDS = [
+  "ocean",
   "sunbeam",
   "violet",
   "emerald",
@@ -24,7 +25,7 @@ export const THEME_IDS = [
 
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const DEFAULT_THEME: ThemeId = "sunbeam";
+export const DEFAULT_THEME: ThemeId = "ocean";
 
 export const STORAGE_KEY = "wacrm.theme";
 
@@ -57,8 +58,8 @@ export const DEFAULT_UI_STYLE: UiStyle = "modern";
 export const UI_STYLE_STORAGE_KEY = "wacrm.ui";
 
 export const UI_STYLE_PRESETS: Record<UiStyle, { theme: ThemeId; mode: Mode }> = {
-  modern: { theme: "sunbeam", mode: "light" },
-  classic: { theme: "violet", mode: "dark" },
+  modern: { theme: "ocean", mode: "light" },
+  classic: { theme: "ocean", mode: "dark" },
 };
 
 export function isUiStyle(value: unknown): value is UiStyle {
@@ -89,9 +90,15 @@ export interface ThemeMeta {
 
 export const THEMES: ReadonlyArray<ThemeMeta> = [
   {
+    id: "ocean",
+    name: "Ocean",
+    tagline: "The default — deep navy with a gold accent. Calm and premium.",
+    swatch: "oklch(0.36 0.085 258)",
+  },
+  {
     id: "sunbeam",
     name: "Sunbeam",
-    tagline: "The default — ink-black pills with a butter-yellow glow.",
+    tagline: "Ink-black pills with a butter-yellow glow.",
     swatch: "oklch(0.86 0.16 93)",
   },
   {

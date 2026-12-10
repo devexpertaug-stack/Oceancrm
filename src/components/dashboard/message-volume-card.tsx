@@ -151,7 +151,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-2xl leading-tight font-light tracking-tight text-foreground tabular-nums">{value}</dd>
+      <dd className="text-2xl leading-tight font-semibold tracking-tight text-foreground tabular-nums">{value}</dd>
     </div>
   )
 }

@@ -72,7 +72,7 @@ export function KpiTile({
           <TooltipContent>{info}</TooltipContent>
         </Tooltip>
       </div>
-      <p className="text-4xl leading-none font-light tracking-tight text-foreground tabular-nums">
+      <p className="text-3xl leading-none font-semibold tracking-tight text-foreground tabular-nums">
         {value}
         {unit ? <span className="ml-1 text-sm font-medium text-muted-foreground">{unit}</span> : null}
       </p>

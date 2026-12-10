@@ -58,7 +58,7 @@ function TileBody({
         <span className="flex items-baseline gap-2">
           <span
             className={cn(
-              'text-3xl leading-none font-light tabular-nums',
+              'text-2xl leading-none font-semibold tabular-nums',
               ink ? 'text-ink-foreground' : 'text-foreground',
             )}
           >

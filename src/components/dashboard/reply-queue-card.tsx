@@ -46,7 +46,7 @@ export function ReplyQueueCard({ data, now }: { data: DashboardOverview | null; 
         <CardDescription className="text-ink-muted">{t('description')}</CardDescription>
         <CardAction className="flex items-center gap-3">
           {data ? (
-            <span className="text-3xl leading-none font-extralight tabular-nums">
+            <span className="text-2xl leading-none font-semibold tabular-nums">
               {data.attention.waiting}
             </span>
           ) : null}

@@ -30,7 +30,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="app-canvas flex h-screen items-center justify-center">
+      <div className="flex h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
           <div className="relative size-12">
             <div className="absolute inset-0 rounded-full border-[3px] border-foreground/10" />
@@ -60,9 +60,7 @@ function ShellLayout({ children }: { children: React.ReactNode }) {
   const unreadNotifications = useUnreadNotifications();
 
   return (
-    // Outer frame: on desktop the whole app floats as one rounded
-    // canvas over a cool grey backdrop, like a device mock.
-    <div className="h-screen overflow-hidden bg-frame lg:p-3">
+    <div className="flex h-screen overflow-hidden bg-background">
       {/* Reports this tab's online/away presence once we know a user is
           signed in. Headless — renders nothing. */}
       <PresenceHeartbeat />
@@ -75,13 +73,13 @@ function ShellLayout({ children }: { children: React.ReactNode }) {
         totalUnread={totalUnread}
         unreadNotifications={unreadNotifications}
       />
-      <div className="app-canvas relative flex h-full flex-col overflow-hidden lg:rounded-[2.25rem] lg:shadow-float lg:ring-1 lg:ring-white/40">
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header
           onOpenSidebar={() => setSidebarOpen(true)}
           totalUnread={totalUnread}
           unreadNotifications={unreadNotifications}
         />
-        <main className="flex-1 overflow-y-auto px-4 pt-1 pb-4 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8">
+        <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
           {/* Above every page: writes are being rejected and here's why.
               Renders nothing unless the account/role failed to resolve. */}
           <AccountAccessAlert />
@@ -93,13 +91,17 @@ function ShellLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
-// Big, light-weight section title ("Contacts", "Broadcasts", …) shown
-// on top-level list pages. The dashboard has its own greeting and the
-// inbox is a full-height workspace, so both are skipped, as are nested
-// routes (editors, detail pages) that bring their own headers.
+// Section intro ("Leads & contacts", "Broadcasts", …) shown on top-level
+// list pages: title plus a one-line description of what the page is
+// for. The dashboard has its own greeting and the inbox is a
+// full-height workspace, so both are skipped, as are nested routes
+// (editors, detail pages) that bring their own headers.
 const HEADING_ROUTES = [
   "/notifications",
   "/contacts",
+  "/properties",
+  "/tasks",
+  "/calls",
   "/pipelines",
   "/broadcasts",
   "/automations",
@@ -111,16 +113,17 @@ const HEADING_ROUTES = [
 function PageHeading() {
   const pathname = usePathname();
   const tNav = useTranslations("Sidebar");
+  const tDesc = useTranslations("PageIntro");
   const item = [...navItems, ...bottomNavItems].find(
     (n) => n.href === pathname && HEADING_ROUTES.includes(n.href),
   );
   if (!item) return null;
   return (
-    <div className="animate-rise mb-6 flex items-end gap-3">
-      <h1 className="text-4xl leading-none font-light tracking-tight text-foreground sm:text-5xl">
+    <div className="animate-rise mb-6">
+      <h2 className="text-2xl font-semibold tracking-tight text-foreground">
         {tNav(item.labelKey)}
-      </h1>
-      <span className="mb-1.5 hidden h-2.5 w-2.5 rounded-full bg-highlight sm:block" aria-hidden />
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">{tDesc(item.labelKey)}</p>
     </div>
   );
 }

@@ -7,6 +7,8 @@ import {
   matchesContactFilters,
   normalizeConversations,
 } from "@/lib/inbox/conversations";
+import { useAuth } from "@/hooks/use-auth";
+import { LeadScoreBadge } from "@/components/property/lead-score-badge";
 import { applyInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
 import { cn } from "@/lib/utils";
 import type { Conversation, ConversationStatus, Tag } from "@/types";
@@ -45,11 +47,6 @@ const STATUS_COLORS: Record<ConversationStatus, string> = {
   closed: "bg-muted-foreground",
 };
 
-const LEAD_SCORE_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  hot: { label: "🔥 Hot", color: "text-red-500", bg: "bg-red-500/15" },
-  warm: { label: "🌤 Warm", color: "text-amber-500", bg: "bg-amber-500/15" },
-  cold: { label: "❄️ Cold", color: "text-blue-400", bg: "bg-blue-400/15" },
-};
 
 
 export function ConversationList({
@@ -61,14 +58,16 @@ export function ConversationList({
   initialFilter = "all",
 }: ConversationListProps) {
   const t = useTranslations("Inbox.conversationList");
+  const { user } = useAuth();
   
   const FILTER_OPTIONS: { label: string; value: InboxFilter }[] = useMemo(() => [
     { label: t("filterAll"), value: "all" },
+    { label: t("filterMine"), value: "mine" },
     { label: t("filterUnread"), value: "unread" },
     { label: t("filterWaiting"), value: "waiting" },
-    { label: "🔥 " + t("filterHot"), value: "hot" },
-    { label: "🌤 " + t("filterWarm"), value: "warm" },
-    { label: "❄️ " + t("filterCold"), value: "cold" },
+    { label: t("filterHot"), value: "hot" },
+    { label: t("filterWarm"), value: "warm" },
+    { label: t("filterCold"), value: "cold" },
     { label: t("filterUnassigned"), value: "unassigned" },
     { label: t("filterExpiring"), value: "expiring" },
     { label: t("filterOpen"), value: "open" },
@@ -178,7 +177,7 @@ export function ConversationList({
   }, [tags]);
 
   const filtered = useMemo(() => {
-    let result = applyInboxFilter(conversations, filter, now);
+    let result = applyInboxFilter(conversations, filter, now, user?.id);
 
     // Contact-based filters (tags via OR logic, exact company match).
     if (selectedTagIds.length > 0 || selectedCompany !== null) {
@@ -201,7 +200,7 @@ export function ConversationList({
     }
 
     return result;
-  }, [conversations, filter, now, search, selectedTagIds, selectedCompany]);
+  }, [conversations, filter, now, search, selectedTagIds, selectedCompany, user?.id]);
 
   const toggleTag = useCallback((id: string) => {
     setSelectedTagIds((prev) =>
@@ -499,16 +498,13 @@ function ConversationItem({
             {conversation.last_message_text || t("noMessagesYet")}
           </p>
           <div className="flex shrink-0 items-center gap-1.5">
-            {conversation.lead_score && LEAD_SCORE_CONFIG[conversation.lead_score] && (
-              <span
-                className={cn(
-                  "rounded-full px-1.5 py-0.5 text-[9px] font-semibold leading-none",
-                  LEAD_SCORE_CONFIG[conversation.lead_score].bg,
-                  LEAD_SCORE_CONFIG[conversation.lead_score].color,
-                )}
-              >
-                {LEAD_SCORE_CONFIG[conversation.lead_score].label}
-              </span>
+            {conversation.lead_score && (
+              <LeadScoreBadge
+                score={conversation.lead_score}
+                reason={conversation.lead_score_reason}
+                size="xs"
+                className="h-4 px-1.5 text-[10px]"
+              />
             )}
             {conversation.unread_count > 0 && (
               <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
