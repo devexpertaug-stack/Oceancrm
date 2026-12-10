@@ -86,6 +86,15 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
             </div>
           </div>
 
+          <div
+            className="pointer-events-none absolute inset-0 opacity-60"
+            style={{
+              backgroundImage: "radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px)",
+              backgroundSize: "22px 22px",
+              maskImage: "linear-gradient(to bottom, black, transparent 85%)",
+            }}
+            aria-hidden
+          />
           <div className="pointer-events-none absolute -bottom-40 -right-24 size-[30rem] rounded-full bg-highlight/20 blur-3xl" aria-hidden />
           <div className="pointer-events-none absolute -top-40 -left-24 size-[26rem] rounded-full bg-sky-400/10 blur-3xl" aria-hidden />
         </aside>

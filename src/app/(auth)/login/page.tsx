@@ -8,14 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { MessageSquare, UsersRound } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck, UsersRound, Waves } from "lucide-react";
 
 // Force dynamic rendering to prevent build-time static generation,
 // which would fail because createClient() requires runtime env vars.
@@ -55,6 +48,7 @@ function LoginPageInner() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,100 +82,140 @@ function LoginPageInner() {
     window.location.href = destination;
   };
 
+  // Team logins are created by an admin (Settings → Team members), so
+  // the public sign-up link only shows when explicitly enabled or when
+  // the visitor arrived with an invitation.
+  const showSignup = !!inviteToken || process.env.NEXT_PUBLIC_ALLOW_SIGNUP === "true";
+
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-10">
-      <Card className="animate-rise w-full max-w-md border-border bg-card/90 shadow-float backdrop-blur-xl">
-        <CardHeader className="items-center text-center">
-          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-            {inviteToken ? (
-              <UsersRound className="h-6 w-6 text-primary" />
-            ) : (
-              <MessageSquare className="h-6 w-6 text-primary" />
+    <div className="flex min-h-screen flex-col px-6 py-8 sm:px-10">
+      {/* Brand mark for small screens, where the brand panel is hidden. */}
+      <div className="flex items-center gap-2.5 lg:hidden">
+        <span className="flex size-9 items-center justify-center rounded-xl bg-sidebar text-highlight">
+          <Waves className="size-5" aria-hidden />
+        </span>
+        <span className="text-base font-semibold text-foreground">Ocean CRM</span>
+      </div>
+
+      <div className="flex flex-1 items-center justify-center py-10">
+        <div className="animate-rise w-full max-w-[400px]">
+          <div className="mb-8">
+            {inviteToken && (
+              <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-highlight/20 px-3 py-1 text-xs font-medium text-foreground">
+                <UsersRound className="size-3.5" />
+                {t("inviteBadge")}
+              </span>
             )}
+            <h2 className="text-3xl font-semibold tracking-tight text-foreground">
+              {inviteToken ? t("titleAccept") : t("titleWelcome")}
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {inviteToken ? t("descAccept") : t("descWelcome")}
+            </p>
           </div>
-          <CardTitle className="text-xl text-foreground">
-            {inviteToken ? t('titleAccept') : t('titleWelcome')}
-          </CardTitle>
-          <CardDescription className="text-muted-foreground">
-            {inviteToken
-              ? t('descAccept')
-              : t('descWelcome')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleLogin} className="flex flex-col gap-4">
+
+          <form onSubmit={handleLogin} className="flex flex-col gap-5">
             {linkErrorMessage && !error && (
-              <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-status-warning">
+              <div role="alert" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-status-warning">
                 {linkErrorMessage}
               </div>
             )}
             {error && (
-              <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-status-critical">
+              <div role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-status-critical">
                 {error}
               </div>
             )}
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="email" className="text-muted-foreground">
-                {t('emailLabel')}
+              <Label htmlFor="email" className="text-sm font-medium text-foreground">
+                {t("emailLabel")}
               </Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder={t('emailPlaceholder')}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="border-border bg-muted text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20"
-              />
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  autoFocus
+                  placeholder={t("emailPlaceholder")}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="h-11 rounded-xl border-border bg-card pl-10 text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20"
+                />
+              </div>
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="password" className="text-muted-foreground">
-                {t('passwordLabel')}
-              </Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder={t('passwordPlaceholder')}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="border-border bg-muted text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20"
-              />
-              {/* Below the input so Tab goes email -> password -> link. */}
-              <Link
-                href="/forgot-password"
-                className="self-end text-sm text-primary hover:text-primary/80"
-              >
-                {t('forgotPassword')}
-              </Link>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password" className="text-sm font-medium text-foreground">
+                  {t("passwordLabel")}
+                </Label>
+                <Link href="/forgot-password" className="text-sm font-medium text-primary hover:text-primary/80">
+                  {t("forgotPassword")}
+                </Link>
+              </div>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder={t("passwordPlaceholder")}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="h-11 rounded-xl border-border bg-card px-10 text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? t("hidePassword") : t("showPassword")}
+                  className="absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
             </div>
 
             <Button
               type="submit"
               disabled={loading}
-              className="mt-2 h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              className="mt-1 h-11 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-60"
             >
-              {loading ? t('signingIn') : t('signIn')}
+              {loading ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <>
+                  {t("signIn")}
+                  <ArrowRight className="size-4" />
+                </>
+              )}
             </Button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            {t('noAccount')}{" "}
-            <Link
-              href={
-                inviteToken
-                  ? `/signup?invite=${encodeURIComponent(inviteToken)}`
-                  : "/signup"
-              }
-              className="text-primary hover:text-primary/80"
-            >
-              {t('createAccount')}
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
+          <div className="mt-8 flex items-start gap-3 rounded-xl border border-border bg-card p-4 text-sm shadow-xs">
+            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
+            <p className="text-muted-foreground">
+              {showSignup ? (
+                <>
+                  {t("noAccount")}{" "}
+                  <Link
+                    href={inviteToken ? `/signup?invite=${encodeURIComponent(inviteToken)}` : "/signup"}
+                    className="font-medium text-primary hover:text-primary/80"
+                  >
+                    {t("createAccount")}
+                  </Link>
+                </>
+              ) : (
+                t("teamOnly")
+              )}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <p className="text-center text-xs text-muted-foreground">{t("footer")}</p>
     </div>
   );
 }

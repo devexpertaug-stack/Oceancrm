@@ -1,11 +1,11 @@
 {
   "LoginPage": {
     "titleAccept": "Sign in to accept",
-    "titleWelcome": "Welcome back",
+    "titleWelcome": "Sign in to Ocean CRM",
     "descAccept": "Sign in and we'll take you to the invitation.",
-    "descWelcome": "Sign in to your account",
-    "emailLabel": "Email",
-    "emailPlaceholder": "you@example.com",
+    "descWelcome": "Welcome back. Pick up your leads, chats and site visits where you left off.",
+    "emailLabel": "Work email",
+    "emailPlaceholder": "you@company.com",
     "passwordLabel": "Password",
     "forgotPassword": "Forgot password?",
     "passwordPlaceholder": "Enter your password",
@@ -14,7 +14,12 @@
     "noAccount": "Don't have an account?",
     "createAccount": "Create account",
     "linkExpired": "That link has expired. For a password reset, use “Forgot password?” to request a new one; if you were confirming your email, sign up again.",
-    "linkInvalid": "That link couldn’t be used to sign you in. If you were confirming your email, it may already be verified — just sign in below. For a password reset, request a new link and open it in the same browser you requested it from."
+    "linkInvalid": "That link couldn’t be used to sign you in. If you were confirming your email, it may already be verified — just sign in below. For a password reset, request a new link and open it in the same browser you requested it from.",
+    "inviteBadge": "You've been invited to a team",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "teamOnly": "Logins are created by your team admin. Ask them to add you from Settings → Team members.",
+    "footer": "© Ocean CRM · Secure sign-in"
   },
   "Sidebar": {
     "title": "Ocean CRM",
