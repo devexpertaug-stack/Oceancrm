@@ -1,4 +1,5 @@
 import { supabaseAdmin } from './admin-client'
+import { routeConversation } from '@/lib/team/lead-routing'
 import { loadAiConfig } from './config'
 import { buildConversationContext } from './context'
 import { retrieveKnowledge } from './knowledge'
@@ -180,6 +181,10 @@ export async function dispatchInboundToAiReply(
           .update({ assigned_agent_id: config.handoffAgentId })
           .eq('id', conversationId)
           .is('assigned_agent_id', null)
+      } else {
+        // No fixed handoff target: let the account's lead routing
+        // (round robin / AI, Settings → Team) pick the owner.
+        await routeConversation({ accountId, conversationId })
       }
       return
     }

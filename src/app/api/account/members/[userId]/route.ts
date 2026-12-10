@@ -19,6 +19,8 @@ import type { PostgrestError } from "@supabase/supabase-js";
 
 import { requireRole, toErrorResponse } from "@/lib/auth/account";
 import { isAccountRole } from "@/lib/auth/roles";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { parseMemberProfilePatch } from "@/lib/team/member-input";
 import {
   checkRateLimit,
   rateLimitResponse,
@@ -64,6 +66,34 @@ export async function PATCH(
       | { role?: unknown }
       | null;
     const role = body?.role;
+
+    // Profile fields (specialties, availability, title, phone) can be
+    // edited with or without a role change.
+    const profilePatch = parseMemberProfilePatch(body);
+    if (Object.keys(profilePatch).length > 0) {
+      const { data: target } = await ctx.supabase
+        .from("profiles")
+        .select("user_id")
+        .eq("user_id", userId)
+        .eq("account_id", ctx.accountId)
+        .maybeSingle();
+      if (!target) {
+        return NextResponse.json({ error: "Member not found." }, { status: 404 });
+      }
+      const { error: patchErr } = await supabaseAdmin()
+        .from("profiles")
+        .update(profilePatch)
+        .eq("user_id", userId)
+        .eq("account_id", ctx.accountId);
+      if (patchErr) {
+        console.error("[members PATCH] profile update failed:", patchErr);
+        return NextResponse.json(
+          { error: t('account.members.updateFailed') },
+          { status: 500 },
+        );
+      }
+      if (role === undefined) return NextResponse.json({ ok: true });
+    }
 
     if (!isAccountRole(role)) {
       return NextResponse.json(
@@ -117,6 +147,18 @@ export async function DELETE(
     });
 
     if (error) return rpcErrorToResponse(error);
+
+    // A removed teammate keeps a login (the RPC parks them in a fresh
+    // empty account). For a team whose logins the admin hands out,
+    // that's a door left open — disable the login as well. Best-effort:
+    // the membership removal above is what protects the data.
+    try {
+      await supabaseAdmin().auth.admin.updateUserById(userId, {
+        ban_duration: "876000h",
+      });
+    } catch (banErr) {
+      console.warn("[members DELETE] could not disable the login:", banErr);
+    }
 
     return NextResponse.json({ ok: true, newPersonalAccountId: data });
   } catch (err) {

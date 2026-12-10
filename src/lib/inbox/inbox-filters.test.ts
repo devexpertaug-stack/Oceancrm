@@ -69,9 +69,9 @@ describe("applyInboxFilter", () => {
     conv("recent", { last_inbound_at: ago(5) }),
     conv("old", { last_inbound_at: ago(90), assigned_agent_id: "agent-1" }),
     conv("answered", { last_inbound_at: ago(60), last_reply_at: ago(30) }),
-    conv("hot-lead", { lead_score: "hot" }),
-    conv("warm-lead", { lead_score: "warm" }),
-    conv("cold-lead", { lead_score: "cold" }),
+    conv("hot-lead", { lead_score: "hot", assigned_agent_id: "agent-1" }),
+    conv("warm-lead", { lead_score: "warm", assigned_agent_id: "agent-1" }),
+    conv("cold-lead", { lead_score: "cold", assigned_agent_id: "agent-1" }),
     conv("pending", { status: "pending", assigned_agent_id: "agent-1" }),
     conv("unread", { unread_count: 2, assigned_agent_id: "agent-1" }),
   ];

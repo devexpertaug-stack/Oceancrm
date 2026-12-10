@@ -943,13 +943,15 @@ export function MessageThread({
     async (agentId: string | null) => {
       if (!conversation) return;
 
+      // Through the assign_conversation RPC (migration 071) rather than
+      // a plain UPDATE: with assignment-scoped visibility an agent
+      // handing a lead to a teammate can't see the updated row, so a
+      // direct UPDATE … RETURNING would be rejected by RLS.
       const supabase = createClient();
-      const { data, error } = await supabase
-        .from("conversations")
-        .update({ assigned_agent_id: agentId })
-        .eq("id", conversation.id)
-        .select("assigned_agent_id")
-        .single();
+      const { data, error } = await supabase.rpc("assign_conversation", {
+        p_conversation_id: conversation.id,
+        p_assignee: agentId,
+      });
 
       if (error) {
         console.error("Failed to update assignment:", error);
@@ -959,7 +961,7 @@ export function MessageThread({
 
       const { assignedAgentId, rejected } = resolveAssignmentResult(
         agentId,
-        data?.assigned_agent_id,
+        (data as string | null) ?? null,
       );
       if (rejected) {
         toast.error(t("assigneeNoLongerMember"));

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { supabaseAdmin } from '@/lib/supabase/admin'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
@@ -86,7 +87,12 @@ export async function POST(request: Request, { params }: Params) {
       update.ai_handoff_summary = null
     }
 
-    const { error: upErr } = await supabase
+    // Written with the service role: the lookup above already proved
+    // the caller can see this conversation and is agent+. Under
+    // assignment-scoped visibility (migration 071) "Resume AI" releases
+    // the caller's own assignment, and RLS would reject an UPDATE whose
+    // result row the caller can no longer see.
+    const { error: upErr } = await supabaseAdmin()
       .from('conversations')
       .update(update)
       .eq('id', conversationId)

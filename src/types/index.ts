@@ -75,6 +75,14 @@ export interface AccountMember {
   avatar_url: string | null;
   role: AccountRole;
   joined_at: string;
+  /** Free-text areas this member covers (e.g. "Rentals, Marina, Villas").
+   *  Read by AI lead routing. Migration 071. */
+  specialties?: string | null;
+  /** False pauses automatic lead routing to this member. */
+  accepting_leads?: boolean;
+  job_title?: string | null;
+  /** Admin+ only, like email. */
+  phone?: string | null;
 }
 
 /**

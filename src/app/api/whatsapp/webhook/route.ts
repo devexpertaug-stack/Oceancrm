@@ -23,6 +23,7 @@ import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { qualifyLead, shouldRequalify } from '@/lib/ai/lead-qualify'
+import { routeUnassignedLead } from '@/lib/team/route-inbound'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import {
   applyBroadcastRecipientStatus,
@@ -961,6 +962,14 @@ async function processMessage(
       })
     }
   }
+
+  // ============================================================
+  // Lead routing — give an unowned lead to a team member (round
+  // robin or AI, per Settings → Team). Skipped while the AI bot is
+  // still handling the thread; the bot's handoff routes it instead.
+  // Never throws.
+  // ============================================================
+  await routeUnassignedLead({ accountId, conversationId: conversation.id })
 
   // message.received webhook (public API). Awaited — not fire-and-forget
   // — because we're inside the route's `after()` block, which only keeps

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
-import { qualifyLead } from '@/lib/ai/lead-qualify'
+import { analyzeLead } from '@/lib/ai/lead-qualify'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 
 /**
@@ -8,7 +8,9 @@ import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit
  * for a conversation from the UI.
  *
  * Body: { conversation_id: string }
- * Returns: { score: 'hot' | 'warm' | 'cold' } | { error: string }
+ * Returns: { score, reason, requirements, source } | { error: string }
+ *
+ * Works without an AI key: the rule-based scorer takes over.
  */
 export async function POST(request: Request) {
   try {
@@ -44,19 +46,19 @@ export async function POST(request: Request) {
       )
     }
 
-    const score = await qualifyLead({
+    const analysis = await analyzeLead({
       accountId,
       conversationId: conv.id,
     })
 
-    if (!score) {
+    if (!analysis) {
       return NextResponse.json(
-        { error: 'Could not qualify this lead. Please ensure an AI key is configured and there are customer messages.' },
+        { error: 'Nothing to score yet — the customer has not sent a text message.' },
         { status: 422 },
       )
     }
 
-    return NextResponse.json({ score })
+    return NextResponse.json(analysis)
   } catch (err) {
     return toErrorResponse(err)
   }
