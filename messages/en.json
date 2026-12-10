@@ -3348,5 +3348,20 @@
       "assignedTo": "Lead assigned to {name}",
       "unassignedToast": "Lead unassigned"
     }
+  },
+  "AuthBrand": {
+    "tagline": "Real estate CRM",
+    "headline": "Every property enquiry, answered and followed up.",
+    "subhead": "WhatsApp inbox, AI lead scoring and team routing built for real estate teams.",
+    "featureScore": "AI marks every lead Hot, Warm or Cold from the chat",
+    "featureTeam": "Each agent gets their own login and their own leads",
+    "featureVisits": "Follow-ups, site visits and calls in one place",
+    "mockLead": "Aarav M. · 3 BHK, Golf Course Rd",
+    "mockHot": "Hot",
+    "mockMessage": "Can we do a site visit this Saturday? Loan is pre-approved.",
+    "mockReason": "Asked for a visit and has financing ready.",
+    "mockVisit": "Site visit",
+    "mockVisitWhen": "Sat, 11:00 AM",
+    "mockListing": "₹3.25 Cr · Skyline 3 BHK"
   }
 }
