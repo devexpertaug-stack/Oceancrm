@@ -73,6 +73,7 @@ import {
   PresenceDot,
 } from '@/components/presence/presence-dot';
 import { InviteMemberDialog } from './invite-member-dialog';
+import { AddMemberDialog, LeadRoutingCard, MemberProfileDialog } from './team-extras';
 import { SettingsPanelHead } from './settings-panel-head';
 import { ROLE_META } from './role-meta';
 
@@ -83,6 +84,10 @@ interface Member {
   avatar_url: string | null;
   role: AccountRole;
   joined_at: string;
+  specialties?: string | null;
+  accepting_leads?: boolean;
+  job_title?: string | null;
+  phone?: string | null;
 }
 
 interface Invitation {
@@ -127,7 +132,10 @@ function fmtExpiresIn(iso: string, t: (key: string, values?: Record<string, stri
 export function MembersTab() {
   const t = useTranslations('Settings.members');
   const tRoles = useTranslations('Settings.roles');
-  const { user, canManageMembers } = useAuth();
+  const { user, canManageMembers, isOwner } = useAuth();
+  const tTeam = useTranslations('Settings.team');
+  const [addOpen, setAddOpen] = useState(false);
+  const [editingMember, setEditingMember] = useState<Member | null>(null);
   const { getPresence, getRow, now } = usePresence();
 
   const [members, setMembers] = useState<Member[]>([]);
@@ -287,11 +295,25 @@ export function MembersTab() {
         description={t('description')}
         action={
           <RequireRole min="admin">
-            <Button onClick={() => setInviteOpen(true)}>
-              <Plus className="size-4" />
-              {t('inviteMember')}
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setInviteOpen(true)}>
+                {t('inviteMember')}
+              </Button>
+              <Button onClick={() => setAddOpen(true)}>
+                <Plus className="size-4" />
+                {tTeam('addMember')}
+              </Button>
+            </div>
           </RequireRole>
+        }
+      />
+
+      {canManageMembers && <LeadRoutingCard />}
+
+      <SettingsPanelHead
+        title={tTeam('rosterTitle')}
+        description={tTeam('rosterHint')}
+        action={null
         }
       />
 
@@ -393,7 +415,17 @@ export function MembersTab() {
                       </div>
                       {member.email && (
                         <p className="truncate text-xs text-muted-foreground">
-                          {member.email}
+                          {[member.job_title, member.email].filter(Boolean).join(' · ')}
+                        </p>
+                      )}
+                      {(member.specialties || member.accepting_leads === false) && (
+                        <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                          {member.accepting_leads === false && (
+                            <span className="rounded-full bg-amber-100 px-1.5 py-0.5 font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                              {tTeam('paused')}
+                            </span>
+                          )}
+                          {member.specialties && <span className="truncate">{member.specialties}</span>}
                         </p>
                       )}
                     </div>
@@ -454,6 +486,11 @@ export function MembersTab() {
                         user moused over. Now red is the default
                         state with a darker shade on hover so the
                         affordance reads at-a-glance. */}
+                    {canManageMembers && (
+                      <Button variant="outline" size="sm" onClick={() => setEditingMember(member)} disabled={isBusy}>
+                        {tTeam('edit')}
+                      </Button>
+                    )}
                     {canManageMembers && !isOwnerRow && !isSelf && (
                       <Button
                         variant="outline"
@@ -560,6 +597,23 @@ export function MembersTab() {
         </div>
       </RequireRole>
 
+      <AddMemberDialog
+        open={addOpen}
+        onOpenChange={setAddOpen}
+        canCreateAdmin={isOwner}
+        onCreated={() => void loadEverything()}
+      />
+      <MemberProfileDialog
+        member={editingMember}
+        onOpenChange={(o) => !o && setEditingMember(null)}
+        canResetPassword={
+          !!editingMember &&
+          editingMember.user_id !== user?.id &&
+          editingMember.role !== 'owner' &&
+          (isOwner || editingMember.role !== 'admin')
+        }
+        onSaved={() => void loadEverything()}
+      />
       <InviteMemberDialog
         open={inviteOpen}
         onOpenChange={setInviteOpen}

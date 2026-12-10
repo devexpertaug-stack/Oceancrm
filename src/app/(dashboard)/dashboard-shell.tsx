@@ -96,19 +96,9 @@ function ShellLayout({ children }: { children: React.ReactNode }) {
 // for. The dashboard has its own greeting and the inbox is a
 // full-height workspace, so both are skipped, as are nested routes
 // (editors, detail pages) that bring their own headers.
-const HEADING_ROUTES = [
-  "/notifications",
-  "/contacts",
-  "/properties",
-  "/tasks",
-  "/calls",
-  "/pipelines",
-  "/broadcasts",
-  "/automations",
-  "/flows",
-  "/agents",
-  "/settings",
-];
+// Pages that rely on the shell for their title. Older pages render
+// their own <h1> and are left out so the title never shows twice.
+const HEADING_ROUTES = ["/contacts", "/properties", "/tasks", "/calls", "/pipelines"];
 
 function PageHeading() {
   const pathname = usePathname();

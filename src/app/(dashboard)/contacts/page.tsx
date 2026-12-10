@@ -103,6 +103,7 @@ export default function ContactsPage() {
   const tLead = useTranslations('Property.leads');
   const { user, accountRole, defaultCurrency } = useAuth();
   const isAdmin = accountRole === 'owner' || accountRole === 'admin';
+  const userId = user?.id ?? null;
   const { members } = useTeamMembers();
   const [scoreFilter, setScoreFilter] = useState<ScoreFilter>('all');
   const [ownerFilter, setOwnerFilter] = useState<string>('all');
@@ -200,7 +201,7 @@ export default function ContactsPage() {
             ? true
             : ownerFilter === 'none'
               ? !c.assigned_to
-              : c.assigned_to === (ownerFilter === 'me' ? user?.id : ownerFilter),
+              : c.assigned_to === (ownerFilter === 'me' ? userId : ownerFilter),
         );
       count = rows.length > 0 ? Number(rows[0].total_count) : 0;
       countIsExact = rows.length > 0;
@@ -216,7 +217,7 @@ export default function ContactsPage() {
       if (scoreFilter === 'unscored') query = query.is('lead_score', null);
       else if (scoreFilter !== 'all') query = query.eq('lead_score', scoreFilter);
       if (ownerFilter === 'none') query = query.is('assigned_to', null);
-      else if (ownerFilter === 'me' && user?.id) query = query.eq('assigned_to', user.id);
+      else if (ownerFilter === 'me' && userId) query = query.eq('assigned_to', userId);
       else if (ownerFilter !== 'all' && ownerFilter !== 'me') query = query.eq('assigned_to', ownerFilter);
 
       const { data, count: exactCount, error } = await query;
@@ -274,7 +275,7 @@ export default function ContactsPage() {
 
     setContacts(enriched);
     setLoading(false);
-  }, [supabase, page, search, selectedTagIds, tagsMap, t]);
+  }, [supabase, page, search, selectedTagIds, tagsMap, t, scoreFilter, ownerFilter, userId]);
 
   // Load-once-on-mount-ish data fetches. Each setter inside runs
   // inside an async promise completion (Supabase await), not
